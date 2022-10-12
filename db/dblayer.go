@@ -10,14 +10,14 @@ import (
 
 type DBLayer interface {
 	GetAllProducts() ([]models.Product, error)
-	GetPromos()([]models.Product, error)
-	GetCustomerByName(string, string)(models.Customer, error)
-	GetCustomerByID(int)(models.Customer, error)
-	GetProduct(int)(models.Product, error)
-	AddUser(models.Customer)(models.Customer, error)
-	SignInUser(models.Customer)(models.Customer, error)
+	GetPromos() ([]models.Product, error)
+	GetCustomerByName(string, string) (models.Customer, error)
+	GetCustomerByID(int) (models.Customer, error)
+	GetProduct(int) (models.Product, error)
+	AddUser(models.Customer) (models.Customer, error)
+	SignInUser(models.Customer) (models.Customer, error)
 	SignOutUserById(int) error
-	GetCustomerOrdersById(int)([]models.Order, error)
+	GetCustomerOrdersById(int) ([]models.Order, error)
 }
 
 type DBORM struct {
@@ -42,22 +42,17 @@ func (db *DBORM) GetPromos() (prodcuts []models.Product, err error) {
 func (db *DBORM) GetCustomerByName(firstname string, lastname string) (customer models.Customer, err error) {
 	return customer, db.Where(&models.Customer{
 		FirstName: firstname,
-		LastName: lastname,
+		LastName:  lastname,
 	}).Find(&customer).Error
 }
-
 
 func (db *DBORM) GetCustomerByID(id int) (customer models.Customer, err error) {
 	return customer, db.First(&customer, id).Error
 }
 
-
-
 func (db *DBORM) GetProduct(id int) (product models.Product, err error) {
 	return product, db.First(&product, id).Error
 }
-
-
 
 func (db *DBORM) AddUser(customer models.Customer) (models.Customer, error) {
 	hashPassword(&customer.Pass)
@@ -65,20 +60,19 @@ func (db *DBORM) AddUser(customer models.Customer) (models.Customer, error) {
 	return customer, db.Create(&customer).Error
 }
 
-
-func (db * DBORM) SignInUser(email, pass string) (customer models.Customer, err error) {
+func (db *DBORM) SignInUser(email, pass string) (customer models.Customer, err error) {
 	// verify the password
 	if !checkPassword(pass) {
 		return customer, errors.New("Invalid password")
 	}
 
-	// Obtain a *gorn.DB object representing our customer`row 
+	// Obtain a *gorn.DB object representing our customer`row
 	result := db.Table("Customers").Where(&models.Customer{Email: email})
 	// update the loggedin field
-	err  = result.Update("loggedin", 1).Error
+	err = result.Update("loggedin", 1).Error
 	if err != nil {
 		return customer, err
 	}
-	// retuen the new customer row, 
+	// return the new customer row,
 	return customer, result.Find(&customer).Error
 }
